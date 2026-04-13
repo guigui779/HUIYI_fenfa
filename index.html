@@ -292,46 +292,106 @@
       margin-right: auto
     }
 
-    .dl-status {
-      margin: 14px auto 0;
-      min-height: 22px;
-      max-width: 520px;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      line-height: 1.4;
-      background: #f5f5f7;
-      color: #515154;
-      opacity: 0;
-      transform: translateY(-2px);
-      transition: opacity .2s ease, transform .2s ease
+    /* ─── MODAL OVERLAY ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, .55);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center
     }
 
-    .dl-status.show {
-      opacity: 1;
-      transform: translateY(0)
+    .modal-overlay.active {
+      display: flex
     }
 
-    .dl-status.ok {
-      background: #e9f7ef;
-      color: #1f6f43
+    .modal-box {
+      background: #fff;
+      border-radius: 22px;
+      padding: 40px 36px 32px;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .3);
+      animation: modal-in .3s ease
     }
 
-    .dl-status.warn {
-      background: #fff4e5;
-      color: #9a5b00
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(.92) translateY(12px) }
+      to { opacity: 1; transform: scale(1) translateY(0) }
     }
 
-    .dl-status.ok::before,
-    .dl-status.warn::before {
-      display: inline-block;
-      margin-right: 6px;
+    .modal-spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 20px;
+      border: 3.5px solid #e8e8ed;
+      border-top-color: #0071e3;
+      border-radius: 50%;
+      animation: spin .8s linear infinite
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1d1d1f;
+      margin-bottom: 8px
+    }
+
+    .modal-desc {
       font-size: 14px;
-      vertical-align: middle
+      color: #6e6e73;
+      line-height: 1.6;
+      margin-bottom: 20px
     }
 
-    .dl-status.ok::before { content: '✅' }
-    .dl-status.warn::before { content: '↗️' }
+    .modal-progress-wrap {
+      margin-bottom: 20px
+    }
+
+    .modal-progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e8e8ed;
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .modal-progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #0071e3, #34c759);
+      border-radius: 3px;
+      transition: width .3s ease
+    }
+
+    .modal-progress-text {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #515154;
+      font-weight: 600
+    }
+
+    .modal-close {
+      display: inline-block;
+      padding: 10px 32px;
+      border-radius: 980px;
+      font-size: 14px;
+      font-weight: 500;
+      background: #0071e3;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: background .2s
+    }
+
+    .modal-close:hover {
+      background: #0077ed
+    }
 
     .dl-grid {
       display: grid;
@@ -441,60 +501,11 @@
       padding: 10px 0;
       font-size: 14px;
       width: 100%;
-      text-align: center;
-      position: relative;
-      overflow: hidden
-    }
-
-    /* 按钮加载态 */
-    .dl-card .btn.loading {
-      pointer-events: none;
-      opacity: .85
-    }
-
-    .dl-card .btn.loading::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
-      animation: btn-progress 1.6s ease-in-out infinite;
-      width: 40%;
-      border-radius: 2px
-    }
-
-    .btn-blue.loading::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent) }
-    .btn-dark.loading::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent) }
-    .btn-soft.loading::after { background: linear-gradient(90deg, transparent, rgba(0,113,227,.5), transparent) }
-
-    @keyframes btn-progress {
-      0% { left: -40% }
-      100% { left: 100% }
+      text-align: center
     }
 
     @keyframes spin {
       to { transform: rotate(360deg) }
-    }
-
-    .dl-card .btn .spinner {
-      display: none;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(255,255,255,.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-      flex-shrink: 0
-    }
-
-    .btn-soft .spinner {
-      border-color: rgba(0,113,227,.2);
-      border-top-color: #0071e3
-    }
-
-    .dl-card .btn.loading .spinner {
-      display: inline-block
     }
 
     /* ─── FEATURES ─── */
@@ -749,7 +760,6 @@
       <div class="dl-kicker">Downloads</div>
       <h2>选择你的平台</h2>
       <p>一个授权码，全平台入会。</p>
-      <div class="dl-status" id="dlStatus" aria-live="polite"></div>
     </div>
 
     <div class="dl-grid">
@@ -764,7 +774,7 @@
         <h3>Android</h3>
         <p>Android 6.0+，正式签名 APK</p>
         <div class="dl-tags"><span class="tag">手机 &amp; 平板</span><span class="tag">正式签名</span></div>
-        <a class="btn btn-blue" href="云际听悟.apk" data-download="云际听悟.apk" download="云际听悟.apk"><span class="spinner"></span><span class="btn-text">下载 APK</span></a>
+        <a class="btn btn-blue" href="云际听悟.apk" data-download="云际听悟.apk" download="云际听悟.apk">下载 APK</a>
       </div>
 
       <!-- iOS -->
@@ -777,7 +787,7 @@
         <p>通过 TestFlight 安装，iOS 12+</p>
         <div class="dl-tags"><span class="tag">TestFlight</span><span class="tag">iPhone &amp; iPad</span></div>
         <a class="btn btn-dark" href="https://testflight.apple.com/join/kFPQhPNU" target="_blank" rel="noopener"
-          data-open="iOS TestFlight"><span class="spinner"></span><span class="btn-text">TestFlight 安装</span></a>
+          data-open="iOS TestFlight">TestFlight 安装</a>
       </div>
 
       <!-- Web -->
@@ -791,7 +801,7 @@
         <p>免安装，浏览器直接入会</p>
         <div class="dl-tags"><span class="tag">Chrome / Edge</span><span class="tag">免安装</span></div>
         <a class="btn btn-soft" href="https://web-ce.up.railway.app" target="_blank" rel="noopener"
-          data-open="Web 网页版"><span class="spinner"></span><span class="btn-text">打开网页版</span></a>
+          data-open="Web 网页版">打开网页版</a>
       </div>
 
     </div>
@@ -868,50 +878,114 @@
     </div>
   </footer>
 
+  <!-- MODAL -->
+  <div class="modal-overlay" id="dlModal">
+    <div class="modal-box">
+      <div class="modal-spinner" id="modalSpinner"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-progress-wrap" id="modalProgressWrap" style="display:none">
+        <div class="modal-progress-bar"><div class="modal-progress-fill" id="modalFill"></div></div>
+        <div class="modal-progress-text" id="modalPercent">0%</div>
+      </div>
+      <button class="modal-close" id="modalClose" style="display:none">我知道了</button>
+    </div>
+  </div>
+
   <script>
     (function () {
-      const statusEl = document.getElementById('dlStatus');
-      if (!statusEl) return;
+      const overlay = document.getElementById('dlModal');
+      const titleEl = document.getElementById('modalTitle');
+      const descEl = document.getElementById('modalDesc');
+      const spinnerEl = document.getElementById('modalSpinner');
+      const closeBtn = document.getElementById('modalClose');
+      const progressWrap = document.getElementById('modalProgressWrap');
+      const fillEl = document.getElementById('modalFill');
+      const percentEl = document.getElementById('modalPercent');
 
-      let timer = null;
-      const showStatus = (text, tone) => {
-        statusEl.textContent = text;
-        statusEl.className = 'dl-status show ' + (tone || 'ok');
-        if (timer) {
-          clearTimeout(timer);
-        }
-        timer = setTimeout(() => {
-          statusEl.className = 'dl-status';
-        }, 6000);
+      const openModal = (title, desc) => {
+        titleEl.textContent = title;
+        descEl.textContent = desc;
+        closeBtn.style.display = 'none';
+        spinnerEl.style.display = '';
+        progressWrap.style.display = 'none';
+        fillEl.style.width = '0%';
+        percentEl.textContent = '0%';
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
       };
 
-      const setLoading = (btn, loading, origText) => {
-        const textEl = btn.querySelector('.btn-text');
-        if (loading) {
-          btn.classList.add('loading');
-          if (textEl) textEl.textContent = '准备中…';
-          setTimeout(() => {
-            btn.classList.remove('loading');
-            if (textEl) textEl.textContent = origText;
-          }, 4000);
-        }
+      const closeModal = () => {
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
       };
 
+      closeBtn.addEventListener('click', closeModal);
+
+      /* ── APK 下载：fetch 真正下完再放行 ── */
       document.querySelectorAll('[data-download]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
           const fileName = btn.getAttribute('data-download') || '安装包';
-          const origText = btn.querySelector('.btn-text')?.textContent || '';
-          setLoading(btn, true, origText);
-          showStatus('已开始下载 ' + fileName + '，请留意浏览器底部下载栏 — 若被拦截请点击「允许」。', 'ok');
+          const url = btn.getAttribute('href');
+
+          openModal('下载中，请稍候…', '正在下载 ' + fileName + '，下载完成前请勿离开。');
+          progressWrap.style.display = '';
+
+          fetch(url).then((res) => {
+            const total = parseInt(res.headers.get('content-length'), 10) || 0;
+            const reader = res.body.getReader();
+            let loaded = 0;
+            const chunks = [];
+
+            const pump = () => reader.read().then(({ done, value }) => {
+              if (done) return;
+              chunks.push(value);
+              loaded += value.length;
+              if (total) {
+                const pct = Math.min(Math.round((loaded / total) * 100), 100);
+                fillEl.style.width = pct + '%';
+                percentEl.textContent = pct + '%';
+              } else {
+                const mb = (loaded / 1048576).toFixed(1);
+                percentEl.textContent = mb + ' MB';
+              }
+              return pump();
+            });
+
+            return pump().then(() => new Blob(chunks));
+          }).then((blob) => {
+            /* 触发浏览器保存 */
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+
+            /* 下载完成，允许关闭 */
+            spinnerEl.style.display = 'none';
+            fillEl.style.width = '100%';
+            percentEl.textContent = '100%';
+            titleEl.textContent = '下载完成！';
+            descEl.textContent = fileName + ' 已保存，请在下载文件夹中查看并安装。';
+            closeBtn.style.display = '';
+          }).catch(() => {
+            spinnerEl.style.display = 'none';
+            titleEl.textContent = '下载失败';
+            descEl.textContent = '网络异常，请检查网络后重试。';
+            closeBtn.style.display = '';
+          });
         });
       });
 
+      /* ── 外部链接：正常跳转，短暂提示 ── */
       document.querySelectorAll('[data-open]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const targetName = btn.getAttribute('data-open') || '目标页面';
-          const origText = btn.querySelector('.btn-text')?.textContent || '';
-          setLoading(btn, true, origText);
-          showStatus('正在跳转到 ' + targetName + '，新页面加载中…', 'warn');
+          const name = btn.getAttribute('data-open') || '目标页面';
+          openModal('正在打开 ' + name, '页面将在新标签页中打开，请稍候。');
+          closeBtn.style.display = '';
+          closeBtn.textContent = '关闭';
         });
       });
     })();
